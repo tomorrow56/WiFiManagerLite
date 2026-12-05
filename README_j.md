@@ -20,7 +20,7 @@ SimpleWiFiManagerは、キャプティブポータルを使用してESP32デバ�
 - **信号品質フィルタ**: 最小信号品質閾値
 - **コールバックサポート**: 各種イベント用のカスタムコールバック
 - **M5Stackサポート**: ディスプレイ統合されたM5Stackデバイス専用サンプル
-- **高度なWiFiリセット**: 完全なNVSパーティションクリアによる徹底的なリセット
+- **WiFi設定リセット**: 他のNVS名前空間にあるアプリケーションデータを消去せずにWiFi永続設定を復元
 
 ## インストール
 
@@ -42,9 +42,9 @@ lib_deps =
 ### 基本的な使用方法
 
 ```cpp
-#include <MyWiFiManager.h>
+#include <SimpleWiFiManager.h>
 
-MyWiFiManager wifiManager;
+SimpleWiFiManager wifiManager;
 
 void setup() {
   Serial.begin(115200);
@@ -68,9 +68,9 @@ void loop() {
 ### 高度な設定
 
 ```cpp
-#include <MyWiFiManager.h>
+#include <SimpleWiFiManager.h>
 
-MyWiFiManager wifiManager;
+SimpleWiFiManager wifiManager;
 
 void setup() {
   Serial.begin(115200);
@@ -197,12 +197,9 @@ String getConfigPortalSSID();
 ```cpp
 void resetSettings();
 ```
-NVM（不揮発性メモリ）から保存されたWiFi設定を完全にクリアします。
+保存されたSTA接続設定を含む、ESP32 WiFiドライバの永続設定をデフォルト値に復元します。
 
-**注意**: この機能は以下の処理を実行します：
-- WiFi.disconnect(true)によるWiFiスタックの切断とクリア
-- NVSパーティションの消去と再初期化
-- ESP32の不揮発性メモリからの完全なWiFi設定削除
+この関数は `esp_wifi_restore()` を使用し、NVSパーティション全体は消去しません。他の `Preferences` 名前空間に保存されたアプリケーションデータは保持されます。この関数を呼び出した後は、デバイスを再起動することを推奨します。
 
 #### `addParameter()`
 ```cpp
@@ -214,7 +211,7 @@ void addParameter(WiFiManagerParameter *p);
 
 #### `setAPCallback()`
 ```cpp
-void setAPCallback(void (*func)(MyWiFiManager*));
+void setAPCallback(void (*func)(SimpleWiFiManager*));
 ```
 APモード開始時に呼び出されるコールバック関数を設定します。
 
@@ -229,9 +226,9 @@ void setSaveConfigCallback(void (*func)(void));
 Webインターフェースにカスタム設定パラメータを追加:
 
 ```cpp
-#include <MyWiFiManager.h>
+#include <SimpleWiFiManager.h>
 
-MyWiFiManager wifiManager;
+SimpleWiFiManager wifiManager;
 
 // カスタムパラメータ
 WiFiManagerParameter custom_mqtt_server("server", "MQTTサーバー", "mqtt.example.com", 40);
@@ -265,7 +262,7 @@ void saveConfigCallback() {
 
 このライブラリはモジュラーWebUI設計を特徴としています:
 
-- **MyWiFiManager**: WiFi接続ロジックを処理するメインクラス
+- **SimpleWiFiManager**: WiFi接続ロジックを処理するメインクラス
 - **WebUI**: HTTPリクエストとレスポンスを処理する分離されたWebインターフェース
 - **WiFiManagerParameter**: カスタムパラメータ管理
 
@@ -282,6 +279,16 @@ void saveConfigCallback() {
 ## 依存関係
 
 - **ESP32**: WiFi、WebServer、DNSServer
+
+## WiFi認証情報の保存先
+
+SimpleWiFiManagerは、SSIDとパスワードを `Preferences` で直接保存していません。ライブラリが `WiFi.persistent(true)` を有効にするため、ESP32 Arduino core / ESP-IDF のWiFiドライバが、デフォルトNVSフラッシュパーティション（通常はラベル `nvs`）に保存します。
+
+現在のESP32 Arduino coreでは、WiFiドライバ内部の名前空間 `nvs.net80211` が使用され、STA関連キーには `sta.ssid`、`sta.pswd`、`sta.authmode` などがあります。これらの名前空間とキー名はWiFiドライバ内部の実装詳細であり、将来変更される可能性があるため、アプリケーションから直接アクセスしないでください。
+
+SimpleWiFiManager自身が `Preferences` に保存しているのは、WebUIテーマ設定（`webui` 名前空間、`theme` キー）だけです。
+
+WiFi認証情報だけを消去する目的でNVSパーティション全体を消去しないでください。例えば `nvs_flash_erase_partition("nvs")` は、そのパーティション内のすべての `Preferences` 名前空間を消去します。代わりに `resetSettings()` または `ClearWiFiSettings` サンプルを使用してください。これらは `esp_wifi_restore()` を使い、WiFiドライバの永続設定だけをリセットします。
 
 ## 設定ポータルインターフェース
 
@@ -341,9 +348,9 @@ wifiManager.setDebugOutput(true);
 ### 基本サンプル
 ```cpp
 #include <WiFi.h>
-#include <MyWiFiManager.h>
+#include <SimpleWiFiManager.h>
 
-MyWiFiManager wifiManager;
+SimpleWiFiManager wifiManager;
 
 void setup() {
   Serial.begin(115200);
@@ -370,9 +377,9 @@ void loop() {
 ```cpp
 #include <Arduino.h>
 #include <M5Unified.h>
-#include <MyWiFiManager.h>
+#include <SimpleWiFiManager.h>
 
-MyWiFiManager wifiManager;
+SimpleWiFiManager wifiManager;
 
 void setup() {
   auto cfg = M5.config();
@@ -385,7 +392,7 @@ void setup() {
   M5.Display.setTextColor(WHITE);
   M5.Display.setTextSize(2);
   M5.Display.setCursor(10, 10);
-  M5.Display.println("MyWiFiManager");
+  M5.Display.println("SimpleWiFiManager");
   
   // テーマ設定
   wifiManager.setWebUITheme(WM_WEBUI_THEME_DARK);
@@ -401,33 +408,25 @@ void setup() {
 ```
 
 ### WiFi設定クリアサンプル
-完全なWiFi設定リセットユーティリティ:
+他のNVSデータを保持するWiFi設定リセットユーティリティ:
 ```cpp
 #include <Arduino.h>
 #include <WiFi.h>
-#include <nvs_flash.h>
+#include <esp_wifi.h>
 
 void setup() {
   Serial.begin(115200);
-  
-  Serial.println("=== WiFi NVM Settings Clear Tool ===");
-  
-  // 方法1: Arduino WiFiライブラリメソッド
-  WiFi.disconnect(true);
+
+  WiFi.mode(WIFI_STA);
+
+  esp_err_t err = esp_wifi_restore();
+  if (err == ESP_OK) {
+    Serial.println("WiFi設定を復元しました");
+  } else {
+    Serial.printf("WiFi設定の復元に失敗しました: %s\n", esp_err_to_name(err));
+  }
+
   WiFi.mode(WIFI_OFF);
-  
-  // 方法2: ESP-IDF NVSフラッシュ消去（より徹底的）
-  esp_err_t err = nvs_flash_erase_partition("nvs");
-  if (err == ESP_OK) {
-    Serial.println("NVSパーティション消去成功");
-  }
-  
-  // 方法3: NVS再初期化
-  err = nvs_flash_init();
-  if (err == ESP_OK) {
-    Serial.println("NVS再初期化成功");
-  }
-  
   Serial.println("WiFi設定をクリアしました。再起動中...");
   ESP.restart();
 }
@@ -443,5 +442,5 @@ void setup() {
 - キャプティブポータル機能
 - ライト/ダークテーマ切替
 - M5Stack統合サンプル
-- 高度なNVS WiFiリセット機能
+- 他のNVSデータを保持するWiFi設定リセット機能
 - コンパクト右寄せテーマトグルスイッチ

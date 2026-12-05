@@ -20,7 +20,7 @@ SimpleWiFiManager provides an easy way to configure WiFi credentials for ESP32 d
 - **Signal Quality Filter**: Minimum signal quality threshold
 - **Callback Support**: Custom callbacks for various events
 - **M5Stack Support**: Dedicated examples for M5Stack devices with display integration
-- **Advanced WiFi Reset**: Complete NVS partition clearing for thorough reset
+- **WiFi Settings Reset**: Restore WiFi persistent settings without erasing application data in other NVS namespaces
 
 ## Installation
 
@@ -42,9 +42,9 @@ lib_deps =
 ### Basic Usage
 
 ```cpp
-#include <MyWiFiManager.h>
+#include <SimpleWiFiManager.h>
 
-MyWiFiManager wifiManager;
+SimpleWiFiManager wifiManager;
 
 void setup() {
   Serial.begin(115200);
@@ -68,9 +68,9 @@ void loop() {
 ### Advanced Configuration
 
 ```cpp
-#include <MyWiFiManager.h>
+#include <SimpleWiFiManager.h>
 
-MyWiFiManager wifiManager;
+SimpleWiFiManager wifiManager;
 
 void setup() {
   Serial.begin(115200);
@@ -197,12 +197,9 @@ Returns the SSID of the configuration portal.
 ```cpp
 void resetSettings();
 ```
-Completely clears saved WiFi credentials from NVM (Non-Volatile Memory).
+Restores the ESP32 WiFi driver's persistent settings to their defaults, including saved station credentials.
 
-**Note**: This function performs the following operations:
-- WiFi.disconnect(true) to disconnect and clear WiFi stack
-- NVS partition erase and reinitialization
-- Complete WiFi settings removal from ESP32's non-volatile memory
+This function uses `esp_wifi_restore()` and does **not** erase the entire NVS partition. Application data stored in other `Preferences` namespaces is preserved. Restarting the device after calling this function is recommended.
 
 #### `addParameter()`
 ```cpp
@@ -214,7 +211,7 @@ Adds custom parameters to the configuration portal.
 
 #### `setAPCallback()`
 ```cpp
-void setAPCallback(void (*func)(MyWiFiManager*));
+void setAPCallback(void (*func)(SimpleWiFiManager*));
 ```
 Sets callback function called when AP mode starts.
 
@@ -229,9 +226,9 @@ Sets callback function called when configuration is saved.
 Add custom configuration parameters to the web interface:
 
 ```cpp
-#include <MyWiFiManager.h>
+#include <SimpleWiFiManager.h>
 
-MyWiFiManager wifiManager;
+SimpleWiFiManager wifiManager;
 
 // Custom parameter
 WiFiManagerParameter custom_mqtt_server("server", "MQTT Server", "mqtt.example.com", 40);
@@ -265,7 +262,7 @@ void saveConfigCallback() {
 
 The library features a modular WebUI design:
 
-- **MyWiFiManager**: Main class handling WiFi connection logic
+- **SimpleWiFiManager**: Main class handling WiFi connection logic
 - **WebUI**: Separated web interface handling HTTP requests and responses
 - **WiFiManagerParameter**: Custom parameter management
 
@@ -282,6 +279,16 @@ This separation allows for:
 ## Dependencies
 
 - **ESP32**: WiFi, WebServer, DNSServer
+
+## WiFi Credential Storage
+
+SimpleWiFiManager does not store SSIDs and passwords directly with `Preferences`. Because the library enables `WiFi.persistent(true)`, the ESP32 Arduino core / ESP-IDF WiFi driver stores them in the default NVS flash partition (normally labeled `nvs`).
+
+Current ESP32 Arduino core versions use the WiFi driver's internal namespace `nvs.net80211`; station-related keys include `sta.ssid`, `sta.pswd`, and `sta.authmode`. These namespace and key names are implementation details of the WiFi driver and may change, so applications should not access them directly.
+
+SimpleWiFiManager itself uses `Preferences` only for the WebUI theme setting (`webui` namespace, `theme` key).
+
+Do not erase the whole NVS partition only to remove WiFi credentials. For example, `nvs_flash_erase_partition("nvs")` removes every `Preferences` namespace stored in that partition. Use `resetSettings()` or the `ClearWiFiSettings` example instead; they use `esp_wifi_restore()` to reset only the WiFi driver's persistent settings.
 
 ## Configuration Portal Interface
 
@@ -341,9 +348,9 @@ The library includes several example sketches:
 ### Basic Example
 ```cpp
 #include <WiFi.h>
-#include <MyWiFiManager.h>
+#include <SimpleWiFiManager.h>
 
-MyWiFiManager wifiManager;
+SimpleWiFiManager wifiManager;
 
 void setup() {
   Serial.begin(115200);
@@ -370,9 +377,9 @@ For M5Stack devices with display integration and button controls:
 ```cpp
 #include <Arduino.h>
 #include <M5Unified.h>
-#include <MyWiFiManager.h>
+#include <SimpleWiFiManager.h>
 
-MyWiFiManager wifiManager;
+SimpleWiFiManager wifiManager;
 
 void setup() {
   auto cfg = M5.config();
@@ -385,7 +392,7 @@ void setup() {
   M5.Display.setTextColor(WHITE);
   M5.Display.setTextSize(2);
   M5.Display.setCursor(10, 10);
-  M5.Display.println("MyWiFiManager");
+  M5.Display.println("SimpleWiFiManager");
   
   // Theme configuration
   wifiManager.setWebUITheme(WM_WEBUI_THEME_DARK);
@@ -401,33 +408,25 @@ void setup() {
 ```
 
 ### WiFi Settings Clear Example
-Complete WiFi settings reset utility:
+WiFi settings reset utility that preserves other NVS data:
 ```cpp
 #include <Arduino.h>
 #include <WiFi.h>
-#include <nvs_flash.h>
+#include <esp_wifi.h>
 
 void setup() {
   Serial.begin(115200);
-  
-  Serial.println("=== WiFi NVM Settings Clear Tool ===");
-  
-  // Method 1: Arduino WiFi library method
-  WiFi.disconnect(true);
+
+  WiFi.mode(WIFI_STA);
+
+  esp_err_t err = esp_wifi_restore();
+  if (err == ESP_OK) {
+    Serial.println("WiFi settings restored successfully");
+  } else {
+    Serial.printf("WiFi settings restore failed: %s\n", esp_err_to_name(err));
+  }
+
   WiFi.mode(WIFI_OFF);
-  
-  // Method 2: ESP-IDF NVS flash erase (more thorough)
-  esp_err_t err = nvs_flash_erase_partition("nvs");
-  if (err == ESP_OK) {
-    Serial.println("NVS partition erased successfully");
-  }
-  
-  // Method 3: Reinitialize NVS
-  err = nvs_flash_init();
-  if (err == ESP_OK) {
-    Serial.println("NVS reinitialized successfully");
-  }
-  
   Serial.println("WiFi settings cleared. Restarting...");
   ESP.restart();
 }
@@ -443,5 +442,5 @@ void setup() {
 - Captive portal functionality
 - Light/Dark theme switching
 - M5Stack integration examples
-- Advanced NVS WiFi reset functionality
+- WiFi settings reset that preserves other NVS data
 - Compact, right-aligned theme toggle switch

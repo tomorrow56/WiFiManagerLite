@@ -1,5 +1,4 @@
 #include "SimpleWiFiManager.h"
-#include <nvs_flash.h>
 #include "webui.h"
 
 // WiFiManagerParameter implementation (same as original)
@@ -252,9 +251,17 @@ String SimpleWiFiManager::getConfigPortalSSID() {
 }
 
 void SimpleWiFiManager::resetSettings() {
-  DEBUG_WM(F("settings invalidated"));
-  DEBUG_WM(F("THIS MAY CAUSE AP NOT TO START UP PROPERLY. YOU NEED TO COMMENT IT OUT AFTER ERASING NVS"));
-  WiFi.disconnect(true);
+  DEBUG_WM(F("Clearing saved WiFi settings"));
+  WiFi.mode(WIFI_STA);
+
+  esp_err_t err = esp_wifi_restore();
+  if (err == ESP_OK) {
+    DEBUG_WM(F("WiFi settings restored to defaults"));
+  } else {
+    DEBUG_WM(String("Failed to restore WiFi settings: 0x") + String(err, HEX));
+  }
+
+  WiFi.mode(WIFI_OFF);
   delay(200);
 }
 
