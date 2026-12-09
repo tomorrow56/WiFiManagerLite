@@ -434,6 +434,12 @@ void setup() {
 
 ## Changelog
 
+### Version 2.0.2
+
+- Added a UTF-8 charset declaration and `accept-charset="UTF-8"` to the
+  portal pages so browsers submit forms in UTF-8.
+- Added an empty favicon to avoid 404 requests.
+
 ### Version 2.0.1
 
 - Corrected `library.properties` to use the `architectures` field required

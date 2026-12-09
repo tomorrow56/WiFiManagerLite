@@ -14,7 +14,7 @@ const char WebUI::DARK_BUTTON_COLOR[] PROGMEM = "#3498db";
 const char WebUI::DARK_BUTTON_TEXT_COLOR[] PROGMEM = "#fff";
 
 // HTML content strings
-const char WebUI::HTTP_HEAD_START[] PROGMEM      = "<!DOCTYPE html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, user-scalable=no\"/><title>{v}</title>";
+const char WebUI::HTTP_HEAD_START[] PROGMEM      = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, user-scalable=no\"/><link rel=\"icon\" href=\"data:,\"><title>{v}</title>";
 
 
 
@@ -26,7 +26,7 @@ const char WebUI::HTTP_THEME_TOGGLE[] PROGMEM    = "<div class=\"theme-toggle\">
 
 const char WebUI::HTTP_ITEM[] PROGMEM            = "<div><a href='#p' onclick='c(this)'>{v}</a>&nbsp;<span class='q {i}'>{r}%</span></div>";
 
-const char WebUI::HTTP_FORM_START[] PROGMEM      = "<form method='get' action='wifisave'><input id='s' name='s' length=32 placeholder='SSID'><br/><input id='p' name='p' length=64 type='password' placeholder='password'><br/>";
+const char WebUI::HTTP_FORM_START[] PROGMEM      = "<form method='get' action='wifisave' accept-charset='UTF-8'><input id='s' name='s' length=32 placeholder='SSID'><br/><input id='p' name='p' length=64 type='password' placeholder='password'><br/>";
 
 const char WebUI::HTTP_FORM_PARAM[] PROGMEM      = "<br/><input id='{i}' name='{n}' length={l} placeholder='{p}' value='{v}' {c}>";
 
