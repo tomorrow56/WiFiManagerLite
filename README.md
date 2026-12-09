@@ -434,6 +434,11 @@ void setup() {
 
 ## Changelog
 
+### Version 2.0.1
+
+- Corrected `library.properties` to use the `architectures` field required
+  by the Arduino Library Specification.
+
 ### Version 2.0.0
 
 - Renamed the library and main class to `WiFiManagerLite`.

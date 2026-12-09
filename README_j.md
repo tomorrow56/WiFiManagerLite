@@ -434,6 +434,11 @@ void setup() {
 
 ## 変更履歴
 
+### バージョン 2.0.1
+
+- Arduino Library仕様で要求される `architectures` フィールドを使用するよう
+  `library.properties` を修正。
+
 ### バージョン 2.0.0
 
 - ライブラリ名とメインクラス名を `WiFiManagerLite` に変更。
