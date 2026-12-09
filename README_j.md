@@ -1,10 +1,10 @@
-# SimpleWiFiManager
+# WiFiManagerLite
 
 ESP32マイコン用のWebUIコンポーネントを分離したWiFiManagerライクなライブラリです。
 
 ## 概要
 
-SimpleWiFiManagerは、キャプティブポータルを使用してESP32デバイスのWiFi認証情報を簡単に設定する方法を提供します。このライブラリは、保守性とカスタマイズ性を向上させるために、WebUIコンポーネントを分離したモジュラー設計を特徴としています。
+WiFiManagerLiteは、キャプティブポータルを使用してESP32デバイスのWiFi認証情報を簡単に設定する方法を提供します。このライブラリは、保守性とカスタマイズ性を向上させるために、WebUIコンポーネントを分離したモジュラー設計を特徴としています。
 
 ## 特徴
 
@@ -34,7 +34,7 @@ SimpleWiFiManagerは、キャプティブポータルを使用してESP32デバ�
 `platformio.ini`に追加:
 ```ini
 lib_deps = 
-    https://github.com/tomorrow56/SimpleWiFiManager.git
+    https://github.com/tomorrow56/WiFiManagerLite.git
 ```
 
 ## クイックスタート
@@ -42,9 +42,9 @@ lib_deps =
 ### 基本的な使用方法
 
 ```cpp
-#include <SimpleWiFiManager.h>
+#include <WiFiManagerLite.h>
 
-SimpleWiFiManager wifiManager;
+WiFiManagerLite wifiManager;
 
 void setup() {
   Serial.begin(115200);
@@ -68,9 +68,9 @@ void loop() {
 ### 高度な設定
 
 ```cpp
-#include <SimpleWiFiManager.h>
+#include <WiFiManagerLite.h>
 
-SimpleWiFiManager wifiManager;
+WiFiManagerLite wifiManager;
 
 void setup() {
   Serial.begin(115200);
@@ -211,7 +211,7 @@ void addParameter(WiFiManagerParameter *p);
 
 #### `setAPCallback()`
 ```cpp
-void setAPCallback(void (*func)(SimpleWiFiManager*));
+void setAPCallback(void (*func)(WiFiManagerLite*));
 ```
 APモード開始時に呼び出されるコールバック関数を設定します。
 
@@ -226,9 +226,9 @@ void setSaveConfigCallback(void (*func)(void));
 Webインターフェースにカスタム設定パラメータを追加:
 
 ```cpp
-#include <SimpleWiFiManager.h>
+#include <WiFiManagerLite.h>
 
-SimpleWiFiManager wifiManager;
+WiFiManagerLite wifiManager;
 
 // カスタムパラメータ
 WiFiManagerParameter custom_mqtt_server("server", "MQTTサーバー", "mqtt.example.com", 40);
@@ -262,7 +262,7 @@ void saveConfigCallback() {
 
 このライブラリはモジュラーWebUI設計を特徴としています:
 
-- **SimpleWiFiManager**: WiFi接続ロジックを処理するメインクラス
+- **WiFiManagerLite**: WiFi接続ロジックを処理するメインクラス
 - **WebUI**: HTTPリクエストとレスポンスを処理する分離されたWebインターフェース
 - **WiFiManagerParameter**: カスタムパラメータ管理
 
@@ -282,11 +282,11 @@ void saveConfigCallback() {
 
 ## WiFi認証情報の保存先
 
-SimpleWiFiManagerは、SSIDとパスワードを `Preferences` で直接保存していません。ライブラリが `WiFi.persistent(true)` を有効にするため、ESP32 Arduino core / ESP-IDF のWiFiドライバが、デフォルトNVSフラッシュパーティション（通常はラベル `nvs`）に保存します。
+WiFiManagerLiteは、SSIDとパスワードを `Preferences` で直接保存していません。ライブラリが `WiFi.persistent(true)` を有効にするため、ESP32 Arduino core / ESP-IDF のWiFiドライバが、デフォルトNVSフラッシュパーティション（通常はラベル `nvs`）に保存します。
 
 現在のESP32 Arduino coreでは、WiFiドライバ内部の名前空間 `nvs.net80211` が使用され、STA関連キーには `sta.ssid`、`sta.pswd`、`sta.authmode` などがあります。これらの名前空間とキー名はWiFiドライバ内部の実装詳細であり、将来変更される可能性があるため、アプリケーションから直接アクセスしないでください。
 
-SimpleWiFiManager自身が `Preferences` に保存しているのは、WebUIテーマ設定（`webui` 名前空間、`theme` キー）だけです。
+WiFiManagerLite自身が `Preferences` に保存しているのは、WebUIテーマ設定（`webui` 名前空間、`theme` キー）だけです。
 
 WiFi認証情報だけを消去する目的でNVSパーティション全体を消去しないでください。例えば `nvs_flash_erase_partition("nvs")` は、そのパーティション内のすべての `Preferences` 名前空間を消去します。代わりに `resetSettings()` または `ClearWiFiSettings` サンプルを使用してください。これらは `esp_wifi_restore()` を使い、WiFiドライバの永続設定だけをリセットします。
 
@@ -348,9 +348,9 @@ wifiManager.setDebugOutput(true);
 ### 基本サンプル
 ```cpp
 #include <WiFi.h>
-#include <SimpleWiFiManager.h>
+#include <WiFiManagerLite.h>
 
-SimpleWiFiManager wifiManager;
+WiFiManagerLite wifiManager;
 
 void setup() {
   Serial.begin(115200);
@@ -377,9 +377,9 @@ void loop() {
 ```cpp
 #include <Arduino.h>
 #include <M5Unified.h>
-#include <SimpleWiFiManager.h>
+#include <WiFiManagerLite.h>
 
-SimpleWiFiManager wifiManager;
+WiFiManagerLite wifiManager;
 
 void setup() {
   auto cfg = M5.config();
@@ -392,7 +392,7 @@ void setup() {
   M5.Display.setTextColor(WHITE);
   M5.Display.setTextSize(2);
   M5.Display.setCursor(10, 10);
-  M5.Display.println("SimpleWiFiManager");
+  M5.Display.println("WiFiManagerLite");
   
   // テーマ設定
   wifiManager.setWebUITheme(WM_WEBUI_THEME_DARK);
@@ -433,6 +433,13 @@ void setup() {
 ```
 
 ## 変更履歴
+
+### バージョン 2.0.0
+
+- ライブラリ名とメインクラス名を `WiFiManagerLite` に変更。
+- 破壊的変更：`#include <WiFiManagerLite.h>` と
+  `WiFiManagerLite` クラスを使用してください。APコールバックの引数型も変更が必要です。
+- サンプル、ドキュメント、リポジトリURLを更新。
 
 ### バージョン 1.0.0
 - 初回リリース

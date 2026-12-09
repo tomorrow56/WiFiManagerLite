@@ -1,12 +1,12 @@
 #######################################
-# Syntax Coloring Map For SimpleWiFiManager
+# Syntax Coloring Map For WiFiManagerLite
 #######################################
 
 #######################################
 # Datatypes (KEYWORD1)
 #######################################
 
-SimpleWiFiManager	KEYWORD1
+WiFiManagerLite	KEYWORD1
 WebUI	KEYWORD1
 
 #######################################

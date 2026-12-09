@@ -1,5 +1,5 @@
-#ifndef SimpleWiFiManager_h
-#define SimpleWiFiManager_h
+#ifndef WiFiManagerLite_h
+#define WiFiManagerLite_h
 
 #include <WiFi.h>
 #include <WebServer.h>
@@ -47,11 +47,11 @@ class WiFiManagerParameter {
 // Forward declaration for WebUI class
 class WebUI;
 
-class SimpleWiFiManager
+class WiFiManagerLite
 {
   public:
-    SimpleWiFiManager();
-    ~SimpleWiFiManager();
+    WiFiManagerLite();
+    ~WiFiManagerLite();
 
     boolean       autoConnect();
     boolean       autoConnect(char const *apName, char const *apPassword = NULL);
@@ -71,7 +71,7 @@ class SimpleWiFiManager
     void          setMinimumSignalQuality(int quality = 8);
     void          setAPStaticIPConfig(IPAddress ip, IPAddress gw, IPAddress sn);
     void          setSTAStaticIPConfig(IPAddress ip, IPAddress gw, IPAddress sn);
-    void          setAPCallback( void (*func)(SimpleWiFiManager*) );
+    void          setAPCallback( void (*func)(WiFiManagerLite*) );
     void          setSaveConfigCallback( void (*func)(void) );
     void          addParameter(WiFiManagerParameter *p);
     void          setBreakAfterConfig(boolean shouldBreak);
@@ -124,7 +124,7 @@ class SimpleWiFiManager
     boolean       _tryWPS                 = false;
 
     const char*   _customHeadElement      = "";
-    const char*   _webUITitle             = "SimpleWiFiManager";
+    const char*   _webUITitle             = "WiFiManagerLite";
 
     int           status = WL_IDLE_STATUS;
     int           connectWifi(String ssid, String pass);
@@ -142,7 +142,7 @@ class SimpleWiFiManager
     boolean       connect;
     boolean       _debug = true;
 
-    void (*_apcallback)(SimpleWiFiManager*) = NULL;
+    void (*_apcallback)(WiFiManagerLite*) = NULL;
     void (*_savecallback)(void) = NULL;
 
     WiFiManagerParameter* _params[WIFI_MANAGER_MAX_PARAMS];

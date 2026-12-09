@@ -1,10 +1,10 @@
-# ESP32 SimpleWiFiManager
+# ESP32 WiFiManagerLite
 
 A WiFiManager-like library with separated WebUI components for ESP32 microcontrollers.
 
 ## Overview
 
-SimpleWiFiManager provides an easy way to configure WiFi credentials for ESP32 devices using a captive portal. The library features a modular design with separated WebUI components for better maintainability and customization.
+WiFiManagerLite provides an easy way to configure WiFi credentials for ESP32 devices using a captive portal. The library features a modular design with separated WebUI components for better maintainability and customization.
 
 ## Features
 
@@ -34,7 +34,7 @@ SimpleWiFiManager provides an easy way to configure WiFi credentials for ESP32 d
 Add to your `platformio.ini`:
 ```ini
 lib_deps = 
-    https://github.com/tomorrow56/SimpleWiFiManager.git
+    https://github.com/tomorrow56/WiFiManagerLite.git
 ```
 
 ## Quick Start
@@ -42,9 +42,9 @@ lib_deps =
 ### Basic Usage
 
 ```cpp
-#include <SimpleWiFiManager.h>
+#include <WiFiManagerLite.h>
 
-SimpleWiFiManager wifiManager;
+WiFiManagerLite wifiManager;
 
 void setup() {
   Serial.begin(115200);
@@ -68,9 +68,9 @@ void loop() {
 ### Advanced Configuration
 
 ```cpp
-#include <SimpleWiFiManager.h>
+#include <WiFiManagerLite.h>
 
-SimpleWiFiManager wifiManager;
+WiFiManagerLite wifiManager;
 
 void setup() {
   Serial.begin(115200);
@@ -211,7 +211,7 @@ Adds custom parameters to the configuration portal.
 
 #### `setAPCallback()`
 ```cpp
-void setAPCallback(void (*func)(SimpleWiFiManager*));
+void setAPCallback(void (*func)(WiFiManagerLite*));
 ```
 Sets callback function called when AP mode starts.
 
@@ -226,9 +226,9 @@ Sets callback function called when configuration is saved.
 Add custom configuration parameters to the web interface:
 
 ```cpp
-#include <SimpleWiFiManager.h>
+#include <WiFiManagerLite.h>
 
-SimpleWiFiManager wifiManager;
+WiFiManagerLite wifiManager;
 
 // Custom parameter
 WiFiManagerParameter custom_mqtt_server("server", "MQTT Server", "mqtt.example.com", 40);
@@ -262,7 +262,7 @@ void saveConfigCallback() {
 
 The library features a modular WebUI design:
 
-- **SimpleWiFiManager**: Main class handling WiFi connection logic
+- **WiFiManagerLite**: Main class handling WiFi connection logic
 - **WebUI**: Separated web interface handling HTTP requests and responses
 - **WiFiManagerParameter**: Custom parameter management
 
@@ -282,11 +282,11 @@ This separation allows for:
 
 ## WiFi Credential Storage
 
-SimpleWiFiManager does not store SSIDs and passwords directly with `Preferences`. Because the library enables `WiFi.persistent(true)`, the ESP32 Arduino core / ESP-IDF WiFi driver stores them in the default NVS flash partition (normally labeled `nvs`).
+WiFiManagerLite does not store SSIDs and passwords directly with `Preferences`. Because the library enables `WiFi.persistent(true)`, the ESP32 Arduino core / ESP-IDF WiFi driver stores them in the default NVS flash partition (normally labeled `nvs`).
 
 Current ESP32 Arduino core versions use the WiFi driver's internal namespace `nvs.net80211`; station-related keys include `sta.ssid`, `sta.pswd`, and `sta.authmode`. These namespace and key names are implementation details of the WiFi driver and may change, so applications should not access them directly.
 
-SimpleWiFiManager itself uses `Preferences` only for the WebUI theme setting (`webui` namespace, `theme` key).
+WiFiManagerLite itself uses `Preferences` only for the WebUI theme setting (`webui` namespace, `theme` key).
 
 Do not erase the whole NVS partition only to remove WiFi credentials. For example, `nvs_flash_erase_partition("nvs")` removes every `Preferences` namespace stored in that partition. Use `resetSettings()` or the `ClearWiFiSettings` example instead; they use `esp_wifi_restore()` to reset only the WiFi driver's persistent settings.
 
@@ -348,9 +348,9 @@ The library includes several example sketches:
 ### Basic Example
 ```cpp
 #include <WiFi.h>
-#include <SimpleWiFiManager.h>
+#include <WiFiManagerLite.h>
 
-SimpleWiFiManager wifiManager;
+WiFiManagerLite wifiManager;
 
 void setup() {
   Serial.begin(115200);
@@ -377,9 +377,9 @@ For M5Stack devices with display integration and button controls:
 ```cpp
 #include <Arduino.h>
 #include <M5Unified.h>
-#include <SimpleWiFiManager.h>
+#include <WiFiManagerLite.h>
 
-SimpleWiFiManager wifiManager;
+WiFiManagerLite wifiManager;
 
 void setup() {
   auto cfg = M5.config();
@@ -392,7 +392,7 @@ void setup() {
   M5.Display.setTextColor(WHITE);
   M5.Display.setTextSize(2);
   M5.Display.setCursor(10, 10);
-  M5.Display.println("SimpleWiFiManager");
+  M5.Display.println("WiFiManagerLite");
   
   // Theme configuration
   wifiManager.setWebUITheme(WM_WEBUI_THEME_DARK);
@@ -433,6 +433,13 @@ void setup() {
 ```
 
 ## Changelog
+
+### Version 2.0.0
+
+- Renamed the library and main class to `WiFiManagerLite`.
+- Breaking change: use `#include <WiFiManagerLite.h>` and the
+  `WiFiManagerLite` class, including AP callback parameter types.
+- Updated examples, documentation, and repository URLs.
 
 ### Version 1.0.0
 - Initial release

@@ -1,8 +1,8 @@
 #include <Arduino.h>
 #include <M5Unified.h>
-#include <SimpleWiFiManager.h>
+#include <WiFiManagerLite.h>
 
-SimpleWiFiManager wifiManager;
+WiFiManagerLite wifiManager;
 
 // Button state variables
 unsigned long buttonPressStart = 0;
@@ -30,7 +30,7 @@ void setup() {
   M5.Display.setTextColor(WHITE);
   M5.Display.setTextSize(2);
   M5.Display.setCursor(10, 10);
-  M5.Display.println("SimpleWiFiManager");
+  M5.Display.println("WiFiManagerLite");
   M5.Display.setCursor(10, 40);
   M5.Display.println("M5Stack Core");
   M5.Display.setTextSize(1);
@@ -39,7 +39,7 @@ void setup() {
   M5.Display.setCursor(10, 100);
   M5.Display.println("to clear WiFi settings");
 
-  Serial.println("\nStarting SimpleWiFiManager for M5Stack Core (M5Unified)");
+  Serial.println("\nStarting WiFiManagerLite for M5Stack Core (M5Unified)");
   Serial.println("Hold A button for 3 seconds to clear WiFi settings");
 
   // WiFi接続試行のタイムアウトを10秒に設定

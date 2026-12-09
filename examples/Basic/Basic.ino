@@ -1,7 +1,7 @@
 #include <WiFi.h>
-#include <SimpleWiFiManager.h>
+#include <WiFiManagerLite.h>
 
-SimpleWiFiManager wifiManager;
+WiFiManagerLite wifiManager;
 
 void setup() {
   Serial.begin(115200);

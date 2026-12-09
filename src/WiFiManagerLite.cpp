@@ -1,4 +1,4 @@
-#include "SimpleWiFiManager.h"
+#include "WiFiManagerLite.h"
 #include "webui.h"
 
 // WiFiManagerParameter implementation (same as original)
@@ -54,30 +54,30 @@ void WiFiManagerParameter::setValue(const char *defaultValue, int length) {
   snprintf(_value, length, defaultValue);
 }
 
-SimpleWiFiManager::SimpleWiFiManager() {
+WiFiManagerLite::WiFiManagerLite() {
   _webUI = nullptr;
 }
 
-SimpleWiFiManager::~SimpleWiFiManager() {
+WiFiManagerLite::~WiFiManagerLite() {
   if (_webUI != nullptr) {
     delete _webUI;
     _webUI = nullptr;
   }
 }
 
-void SimpleWiFiManager::addParameter(WiFiManagerParameter *p) {
+void WiFiManagerLite::addParameter(WiFiManagerParameter *p) {
   _params[_paramsCount] = p;
   _paramsCount++;
   DEBUG_WM("Adding parameter");
   DEBUG_WM(p->getID());
 }
 
-boolean SimpleWiFiManager::autoConnect() {
+boolean WiFiManagerLite::autoConnect() {
   String ssid = "ESP" + String(ESP.getEfuseMac());
   return autoConnect(ssid.c_str(), NULL);
 }
 
-boolean SimpleWiFiManager::autoConnect(char const *apName, char const *apPassword) {
+boolean WiFiManagerLite::autoConnect(char const *apName, char const *apPassword) {
   DEBUG_WM(F(""));
   DEBUG_WM(F("AutoConnect"));
 
@@ -94,19 +94,19 @@ boolean SimpleWiFiManager::autoConnect(char const *apName, char const *apPasswor
   return startConfigPortal(apName, apPassword);
 }
 
-boolean SimpleWiFiManager::configPortalHasTimeout(){
+boolean WiFiManagerLite::configPortalHasTimeout(){
     if(_configPortalTimeout == 0 || WiFi.softAPgetStationNum() > 0){
         _configPortalStart = millis();
     }
     return (millis() > _configPortalStart + _configPortalTimeout);
 }
 
-boolean SimpleWiFiManager::startConfigPortal() {
+boolean WiFiManagerLite::startConfigPortal() {
   String ssid = "ESP" + String(ESP.getEfuseMac());
   return startConfigPortal(ssid.c_str(), NULL);
 }
 
-boolean SimpleWiFiManager::startConfigPortal(char const *apName, char const *apPassword) {
+boolean WiFiManagerLite::startConfigPortal(char const *apName, char const *apPassword) {
   if(!WiFi.mode(WIFI_AP_STA)) {
     DEBUG_WM(F("Could not set mode"));
     return false;
@@ -142,14 +142,14 @@ boolean SimpleWiFiManager::startConfigPortal(char const *apName, char const *apP
   _webUI = new WebUI(_server.get(), _dnsServer.get());
 
   _webUI->setupHandlers(
-    std::bind(&SimpleWiFiManager::handleRoot, this),
-    std::bind(&SimpleWiFiManager::handleWifi, this, std::placeholders::_1),
-    std::bind(&SimpleWiFiManager::handleWifiSave, this),
-    std::bind(&SimpleWiFiManager::handleInfo, this),
-    std::bind(&SimpleWiFiManager::handleReset, this),
-    std::bind(&SimpleWiFiManager::handleNotFound, this),
-    std::bind(&SimpleWiFiManager::captivePortal, this),
-    std::bind(&SimpleWiFiManager::handleThemeToggle, this)
+    std::bind(&WiFiManagerLite::handleRoot, this),
+    std::bind(&WiFiManagerLite::handleWifi, this, std::placeholders::_1),
+    std::bind(&WiFiManagerLite::handleWifiSave, this),
+    std::bind(&WiFiManagerLite::handleInfo, this),
+    std::bind(&WiFiManagerLite::handleReset, this),
+    std::bind(&WiFiManagerLite::handleNotFound, this),
+    std::bind(&WiFiManagerLite::captivePortal, this),
+    std::bind(&WiFiManagerLite::handleThemeToggle, this)
   );
 
   _webUI->startDNSServer();
@@ -196,7 +196,7 @@ boolean SimpleWiFiManager::startConfigPortal(char const *apName, char const *apP
   return  WiFi.status() == WL_CONNECTED;
 }
 
-int SimpleWiFiManager::connectWifi(String ssid, String pass) {
+int WiFiManagerLite::connectWifi(String ssid, String pass) {
   DEBUG_WM(F("Connecting as wifi client..."));
 
   if (ssid.length() > 0) {
@@ -223,7 +223,7 @@ int SimpleWiFiManager::connectWifi(String ssid, String pass) {
   return connRes;
 }
 
-uint8_t SimpleWiFiManager::waitForConnectResult() {
+uint8_t WiFiManagerLite::waitForConnectResult() {
   if (_connectTimeout == 0) {
     return WiFi.waitForConnectResult();
   } else {
@@ -246,11 +246,11 @@ uint8_t SimpleWiFiManager::waitForConnectResult() {
   }
 }
 
-String SimpleWiFiManager::getConfigPortalSSID() {
+String WiFiManagerLite::getConfigPortalSSID() {
   return _apName;
 }
 
-void SimpleWiFiManager::resetSettings() {
+void WiFiManagerLite::resetSettings() {
   DEBUG_WM(F("Clearing saved WiFi settings"));
   WiFi.mode(WIFI_STA);
 
@@ -265,52 +265,52 @@ void SimpleWiFiManager::resetSettings() {
   delay(200);
 }
 
-void SimpleWiFiManager::setConfigPortalTimeout(unsigned long seconds) {
+void WiFiManagerLite::setConfigPortalTimeout(unsigned long seconds) {
   _configPortalTimeout = seconds * 1000;
 }
 
-void SimpleWiFiManager::setConnectTimeout(unsigned long seconds) {
+void WiFiManagerLite::setConnectTimeout(unsigned long seconds) {
   _connectTimeout = seconds * 1000;
 }
 
-void SimpleWiFiManager::setDebugOutput(boolean debug) {
+void WiFiManagerLite::setDebugOutput(boolean debug) {
   _debug = debug;
 }
 
-void SimpleWiFiManager::setAPStaticIPConfig(IPAddress ip, IPAddress gw, IPAddress sn) {
+void WiFiManagerLite::setAPStaticIPConfig(IPAddress ip, IPAddress gw, IPAddress sn) {
   _ap_static_ip = ip;
   _ap_static_gw = gw;
   _ap_static_sn = sn;
 }
 
-void SimpleWiFiManager::setSTAStaticIPConfig(IPAddress ip, IPAddress gw, IPAddress sn) {
+void WiFiManagerLite::setSTAStaticIPConfig(IPAddress ip, IPAddress gw, IPAddress sn) {
   _sta_static_ip = ip;
   _sta_static_gw = gw;
   _sta_static_sn = sn;
 }
 
-void SimpleWiFiManager::setMinimumSignalQuality(int quality) {
+void WiFiManagerLite::setMinimumSignalQuality(int quality) {
   _minimumQuality = quality;
 }
 
-void SimpleWiFiManager::setBreakAfterConfig(boolean shouldBreak) {
+void WiFiManagerLite::setBreakAfterConfig(boolean shouldBreak) {
   _shouldBreakAfterConfig = shouldBreak;
 }
 
-void SimpleWiFiManager::setWebUITheme(int theme) {
+void WiFiManagerLite::setWebUITheme(int theme) {
   if (_webUI) {
     _webUI->setTheme(theme);
   }
 }
 
-int SimpleWiFiManager::getWebUITheme() {
+int WiFiManagerLite::getWebUITheme() {
   if (_webUI) {
     return _webUI->getTheme();
   }
   return WM_WEBUI_THEME_DARK; // デフォルト値
 }
 
-void SimpleWiFiManager::handleRoot() {
+void WiFiManagerLite::handleRoot() {
   DEBUG_WM(F("Handle root"));
   if (captivePortal()) {
     return;
@@ -340,7 +340,7 @@ void SimpleWiFiManager::handleRoot() {
   _server->send(200, "text/html", page);
 }
 
-void SimpleWiFiManager::handleWifi(boolean scan) {
+void WiFiManagerLite::handleWifi(boolean scan) {
   String page = WebUI::HTTP_HEAD_START;
   page.replace("{v}", "Config ESP");
   page += WebUI::HTTP_SCRIPT;
@@ -445,7 +445,7 @@ void SimpleWiFiManager::handleWifi(boolean scan) {
   _server->send(200, "text/html", page);
 }
 
-void SimpleWiFiManager::handleWifiSave() {
+void WiFiManagerLite::handleWifiSave() {
   DEBUG_WM(F("WiFi save"));
 
   for (int i = 0; i < _paramsCount; i++) {
@@ -482,7 +482,7 @@ void SimpleWiFiManager::handleWifiSave() {
   }
 }
 
-void SimpleWiFiManager::handleInfo() {
+void WiFiManagerLite::handleInfo() {
   DEBUG_WM(F("Info"));
 
   String page = WebUI::HTTP_HEAD_START;
@@ -514,7 +514,7 @@ void SimpleWiFiManager::handleInfo() {
   DEBUG_WM(F("Sent info page"));
 }
 
-void SimpleWiFiManager::handleReset() {
+void WiFiManagerLite::handleReset() {
   DEBUG_WM(F("Reset"));
 
   String page = WebUI::HTTP_HEAD_START;
@@ -534,7 +534,7 @@ void SimpleWiFiManager::handleReset() {
   delay(2000);
 }
 
-void SimpleWiFiManager::handleNotFound() {
+void WiFiManagerLite::handleNotFound() {
   if (captivePortal()) {
     return;
   }
@@ -557,7 +557,7 @@ void SimpleWiFiManager::handleNotFound() {
   _server->send(404, "text/plain", message);
 }
 
-void SimpleWiFiManager::handleThemeToggle() {
+void WiFiManagerLite::handleThemeToggle() {
   DEBUG_WM(F("Theme toggle"));
   
   int currentTheme = _webUI->getTheme();
@@ -567,7 +567,7 @@ void SimpleWiFiManager::handleThemeToggle() {
   _server->send(200, "text/plain", "Theme toggled");
 }
 
-boolean SimpleWiFiManager::captivePortal() {
+boolean WiFiManagerLite::captivePortal() {
   if (!isIp(_server->hostHeader()) ) {
     DEBUG_WM(F("Request redirected to captive portal"));
     _server->sendHeader("Location", String("http://") + toStringIp(_server->client().localIP()), true);
@@ -579,14 +579,14 @@ boolean SimpleWiFiManager::captivePortal() {
 }
 
 template <typename Generic>
-void SimpleWiFiManager::DEBUG_WM(Generic text) {
+void WiFiManagerLite::DEBUG_WM(Generic text) {
   if (_debug) {
     Serial.print("*WM: ");
     Serial.println(text);
   }
 }
 
-int SimpleWiFiManager::getRSSIasQuality(int RSSI) {
+int WiFiManagerLite::getRSSIasQuality(int RSSI) {
   int quality = 0;
 
   if (RSSI <= -100) {
@@ -599,7 +599,7 @@ int SimpleWiFiManager::getRSSIasQuality(int RSSI) {
   return quality;
 }
 
-boolean SimpleWiFiManager::isIp(String str) {
+boolean WiFiManagerLite::isIp(String str) {
   for (int i = 0; i < str.length(); i++) {
     int c = str.charAt(i);
     if (c != '.' && (c < '0' || c > '9')) {
@@ -609,7 +609,7 @@ boolean SimpleWiFiManager::isIp(String str) {
   return true;
 }
 
-String SimpleWiFiManager::toStringIp(IPAddress ip) {
+String WiFiManagerLite::toStringIp(IPAddress ip) {
   String res = "";
   for (int i = 0; i < 3; i++) {
     res += String((ip >> (8 * i)) & 0xFF) + ".";
@@ -618,23 +618,23 @@ String SimpleWiFiManager::toStringIp(IPAddress ip) {
   return res;
 }
 
-void SimpleWiFiManager::setAPCallback(void (*func)(SimpleWiFiManager*)) {
+void WiFiManagerLite::setAPCallback(void (*func)(WiFiManagerLite*)) {
   _apcallback = func;
 }
 
-void SimpleWiFiManager::setSaveConfigCallback(void (*func)(void)) {
+void WiFiManagerLite::setSaveConfigCallback(void (*func)(void)) {
   _savecallback = func;
 }
 
-void SimpleWiFiManager::setCustomHeadElement(const char* element) {
+void WiFiManagerLite::setCustomHeadElement(const char* element) {
   _customHeadElement = element;
 }
 
-void SimpleWiFiManager::setRemoveDuplicateAPs(boolean removeDuplicates) {
+void WiFiManagerLite::setRemoveDuplicateAPs(boolean removeDuplicates) {
   _removeDuplicateAPs = removeDuplicates;
 }
 
-String SimpleWiFiManager::getSSID() {
+String WiFiManagerLite::getSSID() {
   if (_ssid == "") {
     DEBUG_WM(F("Reading SSID"));
     _ssid = WiFi.SSID();
@@ -644,7 +644,7 @@ String SimpleWiFiManager::getSSID() {
   return _ssid;
 }
 
-String SimpleWiFiManager::getPassword() {
+String WiFiManagerLite::getPassword() {
   if (_pass == "") {
     DEBUG_WM(F("Reading Password"));
     _pass = WiFi.psk();
@@ -654,7 +654,7 @@ String SimpleWiFiManager::getPassword() {
   return _pass;
 }
 
-void SimpleWiFiManager::setWebUITitle(const char* title) {
+void WiFiManagerLite::setWebUITitle(const char* title) {
   _webUITitle = title;
 }
 
